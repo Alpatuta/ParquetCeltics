@@ -16,7 +16,9 @@ function describe(health: Health): View {
     case 'Degraded':
       return { tone: 'warn', icon: '!', label: 'API con fallas parciales' };
     case 'Unhealthy':
-      return { tone: 'bad', icon: '✕', label: 'API caída' };
+      return { tone: 'bad', icon: '✕', label: 'API operativa, base de datos caída' };
+    default:
+      return { tone: 'warn', icon: '?', label: 'Estado de la API desconocido' };
   }
 }
 

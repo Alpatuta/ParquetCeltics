@@ -8,12 +8,23 @@ export const healthKeys = {
   all: ['health'] as const,
 };
 
+function isHealth(value: unknown): value is Health {
+  if (typeof value !== 'object' || value === null) return false;
+  const body = value as Record<string, unknown>;
+  return typeof body.status === 'string' && typeof body.database === 'string';
+}
+
 async function fetchHealth(signal: AbortSignal): Promise<Health> {
-  const { data } = await apiClient.GET('/health', { signal });
-  if (data === undefined) {
-    throw new Error('La API respondió con error');
+  const { data, error, response } = await apiClient.GET('/health', { signal });
+  if (data !== undefined) {
+    return data;
   }
-  return data;
+  // 503: the API is up but a dependency (the database) is not. Same body as 200.
+  const body: unknown = error;
+  if (response.status === 503 && isHealth(body)) {
+    return body;
+  }
+  throw new Error(`La API respondió con error (HTTP ${response.status.toString()})`);
 }
 
 export function useHealth() {
