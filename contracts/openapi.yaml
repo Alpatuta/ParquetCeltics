@@ -1,0 +1,353 @@
+openapi: 3.1.0
+info:
+  title: Parquet API
+  version: 0.1.0
+  description: |
+    Celtics hub API. Contract-first: this file is the source of truth between web/ and api/.
+    Only the orchestrator edits it; agents propose changes in their report.
+servers:
+  - url: http://localhost:5080
+    description: Local development
+
+tags:
+  - name: health
+  - name: games
+  - name: standings
+  - name: players
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Liveness and database connectivity
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /api/games:
+    get:
+      tags: [games]
+      operationId: listGames
+      summary: Celtics games for a season (schedule and results)
+      parameters:
+        - $ref: "#/components/parameters/Season"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/GameStatus"
+      responses:
+        "200":
+          description: Games ordered by date ascending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/games/{gameId}:
+    get:
+      tags: [games]
+      operationId: getGame
+      summary: Game detail with box score
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      responses:
+        "200":
+          description: Game detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/standings:
+    get:
+      tags: [standings]
+      operationId: getStandings
+      summary: Conference standings for a season
+      parameters:
+        - $ref: "#/components/parameters/Season"
+        - name: conference
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [East, West]
+            default: East
+      responses:
+        "200":
+          description: Standings ordered by rank
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Standings"
+
+  /api/players:
+    get:
+      tags: [players]
+      operationId: listRoster
+      summary: Celtics roster for a season
+      parameters:
+        - $ref: "#/components/parameters/Season"
+      responses:
+        "200":
+          description: Roster
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerSummary"
+
+  /api/players/{playerId}:
+    get:
+      tags: [players]
+      operationId: getPlayer
+      summary: Player profile with season averages
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+        - $ref: "#/components/parameters/Season"
+      responses:
+        "200":
+          description: Player detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/players/{playerId}/shots:
+    get:
+      tags: [players]
+      operationId: getPlayerShots
+      summary: Shot locations for a player in a season (shot chart)
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+        - $ref: "#/components/parameters/Season"
+      responses:
+        "200":
+          description: Shots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shot"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  parameters:
+    Season:
+      name: season
+      in: query
+      required: false
+      description: Season in NBA format, e.g. "2026-27". Defaults to the current season.
+      schema:
+        type: string
+        pattern: "^\\d{4}-\\d{2}$"
+        examples: ["2026-27"]
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      schema:
+        type: string
+        examples: ["0022600123"]
+    PlayerId:
+      name: playerId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int32
+        examples: [1628369]
+
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+  schemas:
+    Health:
+      type: object
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          enum: [Healthy, Degraded, Unhealthy]
+        database:
+          type: string
+          enum: [Healthy, Unhealthy]
+
+    ProblemDetails:
+      type: object
+      description: RFC 9457
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+
+    GameStatus:
+      type: string
+      enum: [Scheduled, Live, Final]
+
+    TeamRef:
+      type: object
+      required: [id, abbreviation, name]
+      properties:
+        id: { type: integer, format: int32 }
+        abbreviation: { type: string, examples: ["BOS"] }
+        name: { type: string, examples: ["Celtics"] }
+        city: { type: string, examples: ["Boston"] }
+
+    GameSummary:
+      type: object
+      required: [id, date, status, isHome, opponent]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date-time }
+        status: { $ref: "#/components/schemas/GameStatus" }
+        isHome: { type: boolean }
+        opponent: { $ref: "#/components/schemas/TeamRef" }
+        celticsScore: { type: [integer, "null"] }
+        opponentScore: { type: [integer, "null"] }
+        result:
+          type: [string, "null"]
+          enum: [W, L, null]
+
+    PlayerBoxScore:
+      type: object
+      required: [playerId, name, minutes, points, rebounds, assists]
+      properties:
+        playerId: { type: integer, format: int32 }
+        name: { type: string }
+        starter: { type: boolean }
+        minutes: { type: string, examples: ["34:12"] }
+        points: { type: integer }
+        rebounds: { type: integer }
+        assists: { type: integer }
+        steals: { type: integer }
+        blocks: { type: integer }
+        turnovers: { type: integer }
+        fieldGoalsMade: { type: integer }
+        fieldGoalsAttempted: { type: integer }
+        threePointersMade: { type: integer }
+        threePointersAttempted: { type: integer }
+        freeThrowsMade: { type: integer }
+        freeThrowsAttempted: { type: integer }
+        plusMinus: { type: integer }
+
+    GameDetail:
+      allOf:
+        - $ref: "#/components/schemas/GameSummary"
+        - type: object
+          required: [celticsBoxScore, opponentBoxScore]
+          properties:
+            arena: { type: string }
+            celticsBoxScore:
+              type: array
+              items: { $ref: "#/components/schemas/PlayerBoxScore" }
+            opponentBoxScore:
+              type: array
+              items: { $ref: "#/components/schemas/PlayerBoxScore" }
+
+    StandingRow:
+      type: object
+      required: [rank, team, wins, losses, winPct, gamesBehind]
+      properties:
+        rank: { type: integer }
+        team: { $ref: "#/components/schemas/TeamRef" }
+        wins: { type: integer }
+        losses: { type: integer }
+        winPct: { type: number, format: double }
+        gamesBehind: { type: number, format: double }
+        streak: { type: string, examples: ["W3"] }
+        lastTen: { type: string, examples: ["7-3"] }
+
+    Standings:
+      type: object
+      required: [season, conference, updatedAt, rows]
+      properties:
+        season: { type: string }
+        conference: { type: string, enum: [East, West] }
+        updatedAt: { type: string, format: date-time }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/StandingRow" }
+
+    PlayerSummary:
+      type: object
+      required: [id, firstName, lastName, position]
+      properties:
+        id: { type: integer, format: int32 }
+        firstName: { type: string }
+        lastName: { type: string }
+        jerseyNumber: { type: [string, "null"] }
+        position: { type: string, examples: ["F"] }
+        headshotUrl: { type: [string, "null"], format: uri }
+
+    SeasonAverages:
+      type: object
+      required: [gamesPlayed, points, rebounds, assists]
+      properties:
+        gamesPlayed: { type: integer }
+        minutes: { type: number }
+        points: { type: number }
+        rebounds: { type: number }
+        assists: { type: number }
+        steals: { type: number }
+        blocks: { type: number }
+        fieldGoalPct: { type: number }
+        threePointPct: { type: number }
+        freeThrowPct: { type: number }
+
+    PlayerDetail:
+      allOf:
+        - $ref: "#/components/schemas/PlayerSummary"
+        - type: object
+          required: [season, averages]
+          properties:
+            heightCm: { type: [integer, "null"] }
+            birthDate: { type: [string, "null"], format: date }
+            country: { type: [string, "null"] }
+            season: { type: string }
+            averages: { $ref: "#/components/schemas/SeasonAverages" }
+
+    Shot:
+      type: object
+      description: |
+        Court coordinates in tenths of a foot, origin at the basket.
+        x in [-250, 250] (sideline to sideline), y in [-50, 420] (baseline to beyond half court).
+      required: [gameId, x, y, made, shotType, distanceFt]
+      properties:
+        gameId: { type: string }
+        period: { type: integer }
+        x: { type: integer }
+        y: { type: integer }
+        made: { type: boolean }
+        shotType: { type: string, enum: [TwoPoint, ThreePoint] }
+        distanceFt: { type: integer }
+        zone: { type: string, examples: ["Above the Break 3"] }

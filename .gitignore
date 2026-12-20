@@ -1,0 +1,31 @@
+# OS / editor
+desktop.ini
+Thumbs.db
+.DS_Store
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pfx
+
+# Claude Code (local, per-machine)
+.claude/settings.local.json
+
+# Node / Vite
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
