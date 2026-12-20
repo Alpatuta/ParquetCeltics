@@ -24,7 +24,18 @@ npm run gen:api      # regenera src/shared/api/generated/schema.d.ts desde ../co
 
 ## Configuración
 
-`VITE_API_BASE_URL` define la URL de la API (por defecto `http://localhost:5080`). Ver `.env.example` en la raíz.
+`VITE_API_BASE_URL` define la URL de la API (por defecto `http://localhost:5080`, ver `.env.example`
+en la raíz). El backend ya habilita CORS para `http://localhost:5173`,
+así que no hace falta un proxy en Vite.
+
+## Versiones fijadas
+
+- **TypeScript 5.9** (no 6): `openapi-typescript` 7 declara `typescript@^5` como peer dependency.
+- **ESLint 9** (no 10): `eslint-plugin-jsx-a11y` 6.10 solo soporta hasta ESLint 9.
+- **React Router 7** (no 8), como pide la tarjeta PQ-3.
+- **Node >= 24** (`engines` y `.nvmrc`).
+
+Revisar cuando esas dependencias publiquen soporte.
 
 ## Estructura
 
