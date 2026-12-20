@@ -29,3 +29,6 @@ bin/
 obj/
 TestResults/
 *.user
+
+# Claude Code agent worktrees
+.claude/worktrees/
