@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Parquet.Core.Health;
 
 /// <summary>Result of the health check. Values match the <c>Health</c> schema in the OpenAPI contract.</summary>
@@ -12,5 +14,6 @@ public sealed record HealthSnapshot(string Status, string Database)
             ? new HealthSnapshot(Healthy, Healthy)
             : new HealthSnapshot(Unhealthy, Unhealthy);
 
+    [JsonIgnore]
     public bool IsHealthy => Status == Healthy;
 }

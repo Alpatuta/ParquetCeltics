@@ -19,6 +19,7 @@ public class HealthEndpointTests(PostgresFixture postgres) : IClassFixture<Postg
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         body.GetProperty("status").GetString().ShouldBe("Healthy");
         body.GetProperty("database").GetString().ShouldBe("Healthy");
+        body.EnumerateObject().Select(p => p.Name).Order().ShouldBe(["database", "status"]);
     }
 }
 

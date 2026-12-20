@@ -24,8 +24,8 @@ Si no está, fallan con un mensaje claro (no se saltean).
 ## Correr
 
 ```powershell
-docker run --rm -d --name parquet-pg -p 55432:5432 -e POSTGRES_PASSWORD=local -e POSTGRES_DB=celtics postgres:17-alpine
-$env:ConnectionStrings__Celtics = "Host=localhost;Port=55432;Database=celtics;Username=postgres;Password=local"
+docker run --rm -d --name parquet-pg -p 15432:5432 -e POSTGRES_PASSWORD=local -e POSTGRES_DB=celtics postgres:17-alpine
+$env:ConnectionStrings__Celtics = "Host=localhost;Port=15432;Database=celtics;Username=postgres;Password=local"
 dotnet run --project src/Parquet.Api
 curl http://localhost:5080/health
 ```
