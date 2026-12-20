@@ -13,15 +13,22 @@ public static class DependencyInjection
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // The connection string is resolved lazily so a missing value fails with a clear
-        // message when the database is first used, and so tests can override configuration.
-        services.AddDbContext<ParquetDbContext>(options =>
+        // The connection string is resolved lazily (when a context is created) so a missing value fails
+        // with a clear message at first use, and so tests can override configuration.
+        services.AddDbContextFactory<ParquetDbContext>(options =>
         {
-            var connectionString = configuration.GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException(
+            var connectionString = configuration.GetConnectionString(ConnectionStringName);
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
                     $"Missing connection string '{ConnectionStringName}'. Set the environment variable ConnectionStrings__{ConnectionStringName}.");
+            }
+
             options.UseNpgsql(connectionString);
         });
+
+        // Scoped context for future endpoints, created from the factory.
+        services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<ParquetDbContext>>().CreateDbContext());
 
         services.AddScoped<IDatabaseProbe, DatabaseProbe>();
         services.AddScoped<HealthService>();

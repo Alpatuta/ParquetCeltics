@@ -40,4 +40,32 @@ public class HealthEndpointWithoutDatabaseTests
         body.GetProperty("status").GetString().ShouldBe("Unhealthy");
         body.GetProperty("database").GetString().ShouldBe("Unhealthy");
     }
+
+    [Fact]
+    public async Task GetHealth_MissingConnectionString_Returns503WithUnhealthyBody()
+    {
+        await using var factory = new ParquetApiFactory(connectionString: null);
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        body.GetProperty("status").GetString().ShouldBe("Unhealthy");
+        body.GetProperty("database").GetString().ShouldBe("Unhealthy");
+    }
+
+    [Fact]
+    public async Task GetUnknownRoute_FromAllowedOrigin_Returns404WithCorsHeader()
+    {
+        await using var factory = new ParquetApiFactory(connectionString: null);
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/no-such-route");
+        request.Headers.Add("Origin", "http://localhost:5173");
+
+        var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe(["http://localhost:5173"]);
+    }
 }
