@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Parquet.Core\Parquet.Core.csproj" />
+    <ProjectReference Include="..\..\src\Parquet.Api\Parquet.Api.csproj" />
   </ItemGroup>
 </Project>
