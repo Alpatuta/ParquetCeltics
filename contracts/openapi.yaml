@@ -28,6 +28,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+        "503":
+          description: |
+            The API is up but a dependency is not (e.g. the database). Same body as 200,
+            with status Unhealthy. Clients must tell this apart from a network failure.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
 
   /api/games:
     get:
