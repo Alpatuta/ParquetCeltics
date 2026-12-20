@@ -1,0 +1,40 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-surface);
+}
+
+/* Shape differs per state (circle, rounded square, diamond), so color is never the only cue. */
+.indicator[data-tone='ok'] .icon {
+  background: var(--color-ok);
+  border-radius: 50%;
+}
+
+.indicator[data-tone='warn'] .icon {
+  background: var(--color-warn);
+  color: var(--color-text);
+  border-radius: 3px;
+}
+
+.indicator[data-tone='bad'] .icon {
+  background: var(--color-bad);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.indicator[data-tone='pending'] .icon {
+  background: var(--color-border-strong);
+  color: var(--color-text);
+  border-radius: 50%;
+}
