@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Parquet.Core.Health;
 using Shouldly;
 
@@ -10,8 +11,8 @@ public class HealthSnapshotTests
     {
         var snapshot = HealthSnapshot.FromDatabase(databaseIsHealthy: true);
 
-        snapshot.Status.ShouldBe("Healthy");
-        snapshot.Database.ShouldBe("Healthy");
+        snapshot.Status.ShouldBe(HealthStatus.Healthy);
+        snapshot.Database.ShouldBe(DatabaseStatus.Healthy);
         snapshot.IsHealthy.ShouldBeTrue();
     }
 
@@ -20,18 +21,26 @@ public class HealthSnapshotTests
     {
         var snapshot = HealthSnapshot.FromDatabase(databaseIsHealthy: false);
 
-        snapshot.Status.ShouldBe("Unhealthy");
-        snapshot.Database.ShouldBe("Unhealthy");
+        snapshot.Status.ShouldBe(HealthStatus.Unhealthy);
+        snapshot.Database.ShouldBe(DatabaseStatus.Unhealthy);
         snapshot.IsHealthy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Serialize_Snapshot_UsesContractStringsInCamelCase()
+    {
+        var json = JsonSerializer.Serialize(HealthSnapshot.FromDatabase(true), JsonSerializerOptions.Web);
+
+        json.ShouldBe("""{"status":"Healthy","database":"Healthy"}""");
     }
 }
 
 public class HealthServiceTests
 {
     [Theory]
-    [InlineData(true, "Healthy")]
-    [InlineData(false, "Unhealthy")]
-    public async Task CheckAsync_ProbeResult_MapsToSnapshot(bool probeResult, string expected)
+    [InlineData(true, DatabaseStatus.Healthy)]
+    [InlineData(false, DatabaseStatus.Unhealthy)]
+    public async Task CheckAsync_ProbeResult_MapsToSnapshot(bool probeResult, DatabaseStatus expected)
     {
         var service = new HealthService(new FakeProbe(probeResult));
 
