@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Parquet.Api/Parquet.Api.csproj" />
+    <Project Path="src/Parquet.Core/Parquet.Core.csproj" />
+    <Project Path="src/Parquet.Infrastructure/Parquet.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Parquet.IntegrationTests/Parquet.IntegrationTests.csproj" />
+    <Project Path="tests/Parquet.UnitTests/Parquet.UnitTests.csproj" />
+  </Folder>
+</Solution>

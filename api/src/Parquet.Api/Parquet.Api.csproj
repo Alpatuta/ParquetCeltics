@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Parquet.Core\Parquet.Core.csproj" />
+    <ProjectReference Include="..\Parquet.Infrastructure\Parquet.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
