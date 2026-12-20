@@ -1,0 +1,32 @@
+# Parquet web
+
+App web de Parquet: React 19, Vite, TypeScript estricto, React Router 7 y TanStack Query.
+
+## Requisitos
+
+Node 24 y npm.
+
+## Comandos
+
+```bash
+npm install          # instala dependencias
+npm run dev          # http://localhost:5173
+npm run build        # typecheck + build de producción
+npm run preview      # sirve el build
+npm run lint         # ESLint
+npm run format       # Prettier (escribe)
+npm run format:check # Prettier (solo verifica)
+npm run typecheck    # tsc -b --noEmit
+npm run test         # Vitest (una pasada)
+npm run test:watch   # Vitest en modo watch
+npm run gen:api      # regenera src/shared/api/generated/schema.d.ts desde ../contracts/openapi.yaml
+```
+
+## Configuración
+
+`VITE_API_BASE_URL` define la URL de la API (por defecto `http://localhost:5080`). Ver `.env.example` en la raíz.
+
+## Estructura
+
+Ver [docs/architecture.md](../docs/architecture.md). Los tipos de `src/shared/api/generated/` se generan,
+no se editan a mano.
