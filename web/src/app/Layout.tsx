@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { HealthIndicator } from '@/features/health/components/HealthIndicator';
 import styles from './Layout.module.css';
+import { useRouteAnnouncer } from './useRouteAnnouncer';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio', end: true },
@@ -10,6 +12,9 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Layout() {
+  const mainRef = useRef<HTMLElement>(null);
+  useRouteAnnouncer(mainRef);
+
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#contenido">
@@ -31,7 +36,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main id="contenido" className={styles.main} tabIndex={-1}>
+      <main id="contenido" ref={mainRef} className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <footer className={styles.footer}>
