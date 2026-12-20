@@ -20,9 +20,6 @@ dotnet format --verify-no-changes
 
 Desde la raíz del repo: `dotnet test --solution api/Parquet.slnx`.
 
-```powershell
-```
-
 Los tests de integración levantan su propio Postgres con Testcontainers: necesitan Docker corriendo.
 Si no está, fallan con un mensaje claro (no se saltean).
 
