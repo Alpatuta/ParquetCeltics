@@ -19,7 +19,7 @@
 
 ```
 api/
-  Parquet.sln
+  Parquet.slnx
   Directory.Build.props        # Nullable, TreatWarningsAsErrors, analyzers
   src/
     Parquet.Api/               # Minimal API: endpoints, DI, OpenAPI, ProblemDetails

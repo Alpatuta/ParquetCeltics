@@ -72,7 +72,7 @@ reparte a los subagentes de `.claude/agents/`, revisa lo que devuelven y decide.
 
 ```powershell
 docker compose up -d db          # Postgres local (requiere .env, ver .env.example)
-dotnet test api                  # tests backend
+dotnet test --solution api/Parquet.slnx  # tests backend (requiere Docker; global.json en la raíz)
 npm --prefix web run dev         # frontend en http://localhost:5173
 npm --prefix web run test        # tests unitarios front
 npm --prefix web run e2e         # Playwright
