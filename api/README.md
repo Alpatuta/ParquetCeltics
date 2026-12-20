@@ -10,12 +10,17 @@ El contrato manda: `../contracts/openapi.yaml`.
 
 ## Compilar y testear
 
-Desde `api/` (el `global.json` activa el runner de xUnit v3 / Microsoft.Testing.Platform):
+Desde `api/` (el `global.json` de la raíz activa el runner de xUnit v3 / Microsoft.Testing.Platform):
 
 ```powershell
 dotnet build
 dotnet test
 dotnet format --verify-no-changes
+```
+
+Desde la raíz del repo: `dotnet test --solution api/Parquet.slnx`.
+
+```powershell
 ```
 
 Los tests de integración levantan su propio Postgres con Testcontainers: necesitan Docker corriendo.
@@ -30,7 +35,7 @@ dotnet run --project src/Parquet.Api
 curl http://localhost:5080/health
 ```
 
-Sin `ConnectionStrings__Celtics` la API arranca, pero `/health` responde 503 (la base no responde).
+Sin `ConnectionStrings__Celtics` la API arranca y `/health` responde 503 (el log explica qué falta).
 
 ## Configuración
 
